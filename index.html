@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrueShift — AI จัดสมดุล เรียน-งาน-เงิน</title>
+  <!-- External libraries (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind theme (must come after the Tailwind CDN script) -->
+  <script src="js/tailwind-config.js"></script>
+  <!-- Base styles -->
+  <link rel="stylesheet" href="css/base.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#F1F1F6] text-slate-900">
+  <!--
+    The rest of the CSS is linked here (inside <body>) on purpose: it must load AFTER
+    the Tailwind CDN styles so that these rules keep overriding Tailwind utilities.
+    Order matters: later files override earlier ones.
+  -->
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/profile.css" />
+  <link rel="stylesheet" href="css/sections.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <link rel="stylesheet" href="css/theme-v3.css" />
+
+<header class="app-header sticky top-0 z-40">
+    <div class="app-header-inner mx-auto px-4 sm:px-6 py-3">
+      <div class="relative flex items-center justify-center min-h-[44px]">
+        <button type="button" onclick="toggleDesktopNav()" aria-label="เมนู" class="absolute left-0 w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-sm flex items-center justify-center text-slate-700 hover:bg-slate-50">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <h1 class="text-2xl sm:text-[28px] font-bold tracking-tight" style="color:#4E5053">TrueShift</h1>
+      </div>
+      <div id="global-metrics">
+        <button type="button" id="metrics-compact" class="metrics-compact" onclick="document.getElementById('global-metrics').classList.toggle('open')" aria-label="แสดงหรือซ่อนรายละเอียดพลังงาน GPA และรายได้">
+          <span class="metrics-toggle-indicator" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/></svg></span>
+          <span class="metrics-compact-values">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 2 4 14h7l-1 8 10-13h-7z"/></svg><b id="header-energy-mini">78%</b></span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><b id="header-gpa-mini">3.45</b></span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18v13H3zM3 7l2-3h14l2 3M15 13h3"/></svg><b id="header-income-mini">฿0</b></span>
+          </span>
+        </button>
+        <div id="metrics-full" class="grid-cols-3 gap-2 sm:gap-3">
+          <div class="metric-card"><div class="text-xs text-slate-400">พลังงาน</div><div id="header-energy-text" class="text-base font-bold">78%</div><span id="header-energy-dot" class="hidden"></span></div>
+          <div class="metric-card"><div class="text-xs text-slate-400">GPA คาดการณ์</div><div class="flex items-baseline gap-1"><span id="header-gpa-text" class="text-base font-bold">3.45</span><span id="header-gpa-target" class="text-[10px] text-slate-400">/ 3.50</span></div></div>
+          <div class="metric-card"><div class="text-xs text-slate-400">รายได้ / เดือน</div><div class="flex items-baseline gap-1"><span id="header-income-text" class="text-base font-bold">฿0</span><span id="header-income-target" class="hidden">/ ฿6,000</span></div></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop navigation -->
+  <nav class="desktop-side-nav" aria-label="เมนูหลัก"><button id="nav-btn-jobs-desktop" class="app-nav-button" onclick="switchTab('jobs')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path stroke-linejoin="round" d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>หางาน</span></button><button id="nav-btn-my-jobs-desktop" class="app-nav-button" onclick="switchTab('my-jobs')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></svg><span>งานของฉัน <span id="badge-applied-count" class="text-[10px]">0</span></span></button><button id="nav-btn-life-desktop" class="app-nav-button" onclick="switchTab('life')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="15" height="15" rx="2"/><path d="M3 8h15M3 13h15M8 3v15M13 3v15"/><circle cx="18" cy="18" r="4" fill="#F2F2F7"/><path stroke-linecap="round" d="M18 16.5V18l1 1"/></svg><span>ตารางชีวิต</span></button><button id="nav-btn-profile-desktop" class="app-nav-button" onclick="switchTab('profile')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path stroke-linecap="round" d="M6.5 18.5c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg><span>โปรไฟล์</span></button></nav>
+
+  <main id="app-main" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+    <!-- PROFILE -->
+    <section id="tab-profile" class="tab-panel hidden fade-in space-y-5">
+      <div class="surface-card overflow-hidden">
+        <div id="profile-cover" class="profile-cover h-36 sm:h-52"></div>
+        <div class="px-5 sm:px-8 pb-6">
+          <div class="-mt-14 sm:-mt-20"><img id="profile-avatar-img" class="profile-avatar" alt="รูปโปรไฟล์" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%23DDEAF2'/%3E%3Ccircle cx='60' cy='44' r='22' fill='%2396AFC0'/%3E%3Cpath d='M20 112c4-25 19-38 40-38s36 13 40 38' fill='%2396AFC0'/%3E%3C/svg%3E" /></div>
+          <div class="mt-4 flex items-center gap-2">
+            <h2 id="profile-display-name" class="text-3xl sm:text-4xl tracking-tight">น้องนนท์</h2>
+            <button id="profile-edit-fab" class="profile-edit-button" onclick="openProfileEditModal()" aria-label="แก้ไขโปรไฟล์" title="แก้ไขโปรไฟล์"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15.5 5.5 3 3M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20z"/></svg></button>
+          </div>
+          <p class="text-sm text-slate-400 mt-1"><span id="profile-user-id">@trueshift_user</span><span class="mx-2">•</span><span id="profile-followers" class="font-semibold">0</span> ผู้ติดตาม</p>
+          <p id="profile-main-job" class="text-sm font-medium text-slate-500 mt-1"></p>
+          <p id="profile-university" class="text-sm text-slate-400"></p>
+          <p id="profile-major" class="text-sm text-slate-400"></p>
+          <div class="flex items-start gap-2 mt-3"><div class="flex flex-wrap items-center gap-2 min-w-0"><span class="text-sm font-medium">Skills:</span><div id="profile-skill-chips" class="flex flex-wrap gap-2"></div></div><button type="button" class="profile-edit-button skills-edit-button" onclick="openModal('modal-skills')" aria-label="แก้ไขทักษะ" title="แก้ไขทักษะ"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m15.5 5.5 3 3M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20z"/></svg></button></div>
+          <p class="text-sm text-slate-500 mt-3">Rating <b id="profile-rating">—</b> · งานสำเร็จ <b id="profile-completed-count">0</b> · จ้างงานซ้ำ <b id="profile-rehire-rate">—</b></p>
+          <h3 class="text-xl font-semibold mt-6">Contact</h3>
+          <div class="flex gap-2 mt-3 overflow-x-auto no-scrollbar"><span class="contact-pill">LINE</span><span class="contact-pill">Instagram</span><span class="contact-pill">Email</span><span class="contact-pill">โทร</span></div>
+        </div>
+      </div>
+
+      <div class="surface-card px-4 sm:px-7">
+        <div class="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar">
+          <button id="profile-tab-btn-portfolio" class="profile-subtab active" onclick="switchProfileSubpage('portfolio')">Portfolio</button>
+          <button id="profile-tab-btn-service" class="profile-subtab" onclick="switchProfileSubpage('service')">Service</button>
+          <button id="profile-tab-btn-history" class="profile-subtab" onclick="switchProfileSubpage('history')">History</button>
+          <button id="profile-tab-btn-about" class="profile-subtab" onclick="switchProfileSubpage('about')">About</button>
+        </div>
+      </div>
+
+      <!-- Portfolio subpage: original upload, preview, delete, export and badges retained -->
+      <div id="profile-subpage-portfolio" class="profile-subpage fade-in space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div><h3 class="text-xl font-bold text-slate-900">Portfolio</h3></div>
+          <div class="flex flex-wrap items-center gap-2"><button id="btn-add-work-header" onclick="openModal('modal-add-work')" class="btn-primary hidden">เพิ่มผลงาน</button><button onclick="copyPortfolioSummary()" class="btn-secondary"><svg class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>คัดลอกสรุปใส่ Resume</button></div>
+        </div>
+        <div class="space-y-5">
+          <div class="space-y-5">
+            <div class="surface-card p-5 sm:p-6"><div class="flex items-center justify-between mb-4"><h4 class="font-bold">ผลงานของฉัน</h4><span class="text-xs text-slate-400"><span id="uploaded-count">1</span> รายการ</span></div><div id="uploaded-works-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div></div>
+            <div class="surface-card p-5 sm:p-6"><h4 class="font-bold mb-4">Verified Skill Badges</h4><div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service subpage -->
+      <div id="profile-subpage-service" class="profile-subpage hidden fade-in space-y-5">
+        <div><h3 class="text-xl font-bold">Service</h3></div>
+        <div class="surface-card p-5 sm:p-6 space-y-4">
+          <h4 class="font-bold">ประกาศบริการใหม่</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-sm font-medium text-slate-600 mb-1.5">ชื่อบริการ</label><input id="service-title" class="field-control" placeholder="เช่น รับทำเว็บไซต์ / ตัดต่อวิดีโอ" /></div>
+            <div><label class="block text-sm font-medium text-slate-600 mb-1.5">หมวดหมู่</label><select id="service-category" class="field-control"><option>Programming & IT</option><option>Design & Media</option><option>Writing & Translation</option><option>Data & Business</option><option>Teaching</option><option>Other</option></select></div>
+            <div><label class="block text-sm font-medium text-slate-600 mb-1.5">ราคาเริ่มต้น (บาท)</label><input id="service-price" type="number" min="0" class="field-control" placeholder="เช่น 500" /></div>
+            <div><label class="block text-sm font-medium text-slate-600 mb-1.5">หน่วยราคา</label><select id="service-price-unit" class="field-control"><option value="/งาน">ต่อโปรเจกต์</option><option value="/ชม.">ต่อชั่วโมง</option><option value="/ชิ้น">ต่อชิ้นงาน</option></select></div>
+          </div>
+          <div><label class="block text-sm font-medium text-slate-600 mb-1.5">รายละเอียดบริการ</label><textarea id="service-description" rows="3" class="field-control" placeholder="อธิบายสิ่งที่ลูกค้าจะได้รับ ขอบเขตงาน และระยะเวลา..."></textarea></div>
+          <div class="flex justify-end"><button onclick="addService()" class="btn-primary">ประกาศบริการ</button></div>
+        </div>
+        <div><h4 class="font-bold mb-3">บริการที่ประกาศไว้</h4><div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div></div>
+      </div>
+
+      <!-- History subpage -->
+      <div id="profile-subpage-history" class="profile-subpage hidden fade-in space-y-5">
+        <div><h3 class="text-xl font-bold">History</h3></div>
+        <div id="history-list" class="space-y-3"></div>
+      </div>
+
+      <!-- About subpage -->
+      <div id="profile-subpage-about" class="profile-subpage hidden fade-in space-y-5">
+        <div><h3 class="text-xl font-bold">About</h3></div>
+        <div class="surface-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold">ทักษะและความสามารถ</h4><span id="skill-count-label" class="text-xs text-slate-400">เลือกแล้ว 4</span></div>
+          <div class="flex gap-2"><input id="input-custom-skill" type="text" placeholder="เพิ่มทักษะ เช่น ถ่ายภาพ, ตัดต่อเสียง" onkeydown="if(event.key==='Enter') addCustomSkill()" class="field-control flex-1"/><button onclick="addCustomSkill()" class="btn-secondary !min-h-[42px]">เพิ่ม</button></div>
+          <div id="skills-container" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOB SEARCH -->
+    <section id="tab-jobs" class="tab-panel hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2"><div><h2 id="jobs-page-title" class="text-xl sm:text-2xl font-bold">ค้นหางานที่เหมาะกับคุณ</h2><p id="jobs-page-subtitle" class="text-sm text-slate-500 mt-1">งานพาร์ทไทม์และฟรีแลนซ์ที่จัดอันดับตามความเหมาะสม</p></div></div>
+      <div class="surface-card p-3 sm:p-4">
+        <div class="flex gap-2">
+          <div class="relative flex-1 min-w-0"><svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.8" cy="10.8" r="6.8"/><path stroke-linecap="round" d="m16 16 4.5 4.5"/></svg><input id="search-job" type="search" placeholder="ค้นหาตำแหน่งงาน บริษัท หรือทักษะ..." oninput="renderJobs()" class="field-control !pl-11 !h-[48px]" /></div>
+          <button onclick="toggleJobFilters()" class="btn-secondary !min-h-[48px] !px-4 flex-shrink-0"><svg class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M7 12h10m-7 6h4"/></svg>Filter</button>
+        </div>
+        <div id="job-filter-panel" class="hidden mt-3 pt-3 border-t border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-xs text-slate-500 mb-1.5">ระดับความหนักของงาน</label><select id="filter-intensity" onchange="renderJobs()" class="field-control"><option value="all">ทุกระดับ</option><option value="light">งานเบา</option><option value="medium">งานกลาง</option><option value="heavy">งานหนัก</option></select></div>
+            <div><label class="block text-xs text-slate-500 mb-1.5">รูปแบบงาน</label><select id="filter-type" onchange="renderJobs()" class="field-control"><option value="all">ทุกรูปแบบ</option><option value="online">ออนไลน์</option><option value="onsite">หน้าร้าน / หน้างาน</option></select></div>
+          </div>
+          <div class="flex justify-end mt-3"><button onclick="resetJobFilters()" class="text-sm font-semibold text-sky-600 hover:text-sky-700">ล้างตัวกรอง</button></div>
+        </div>
+      </div>
+      <div id="applied-jobs-banner" class="hidden bg-sky-50 border border-sky-100 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"><div class="text-sm text-sky-900"><span id="applied-jobs-summary">คุณรับงานอยู่ 0 งาน</span></div><button onclick="switchTab('life'); switchLifeSubpage('simulation')" class="text-sm font-semibold text-sky-700 hover:underline">ดูผลจำลอง 1 เทอม</button></div>
+      <div id="jobs-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- LIFE PLANNER -->
+    <section id="tab-life" class="tab-panel hidden fade-in space-y-5">
+      <div><h2 class="text-xl sm:text-2xl font-bold">ตารางชีวิต</h2></div>
+      <div class="surface-card px-4 sm:px-7"><div class="flex items-center gap-6 sm:gap-8 overflow-x-auto no-scrollbar"><button id="life-tab-btn-schedule" class="life-subtab active" onclick="switchLifeSubpage('schedule')">ตารางและสถานะ</button><button id="life-tab-btn-simulation" class="life-subtab" onclick="switchLifeSubpage('simulation')">จำลอง 1 เทอม</button></div></div>
+
+      <div id="life-subpage-schedule" class="life-subpage fade-in space-y-5">
+        <!-- Goals moved from the old Profile page -->
+        <div class="surface-card p-5 sm:p-6 space-y-4">
+          <div><h3 class="font-bold text-lg">เป้าหมายการเรียนและรายได้</h3></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="goal-field"><label class="block text-sm text-slate-500 mb-2">GPA ปัจจุบัน</label><input id="input-gpa" type="number" step="0.05" min="1.50" max="4.00" value="3.45" oninput="updateStateFromInputs()" class="field-control !text-lg !font-bold"/></div>
+            <div class="goal-field"><label class="block text-sm text-sky-700 mb-2">เป้าหมาย GPA เทอมนี้</label><input id="input-target-gpa" type="number" step="0.05" min="2.00" max="4.00" value="3.50" oninput="updateStateFromInputs()" class="field-control !text-lg !font-bold !border-sky-200"/><p id="gpa-plan-badge" class="text-xs text-sky-700 mt-2">เป้าหมาย 3.50</p></div>
+            <div class="goal-field"><label class="block text-sm text-emerald-700 mb-2">เป้ารายได้ต่อเดือน</label><div class="flex items-center gap-2"><span class="text-slate-400">฿</span><input id="input-target-income" type="number" step="500" min="1000" max="30000" value="6000" oninput="syncIncomeSlider()" class="field-control !text-lg !font-bold !text-emerald-700"/></div><input id="slider-target-income" type="range" min="1500" max="20000" step="500" value="6000" oninput="syncIncomeInput()" class="w-full mt-4 cursor-pointer"/><div class="flex justify-between text-[10px] text-slate-400"><span>฿1,500</span><span>฿10,000</span><span>฿20,000</span></div></div>
+          </div>
+        </div>
+
+        <div class="surface-card p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><h3 class="font-bold text-lg">ตารางเรียนรายสัปดาห์</h3></div><div class="flex items-center gap-4 text-xs text-slate-500"><span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800"></span>มีเรียน</span><span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-300"></span>ว่าง</span></div></div>
+          <div class="overflow-x-auto"><table class="w-full text-center border-separate border-spacing-1.5 min-w-[560px]"><thead><tr class="text-xs font-semibold text-slate-600"><th class="py-2 text-left pl-2 w-28">วัน</th><th>เช้า<div class="text-[10px] font-normal text-slate-400">09.00–12.00</div></th><th>บ่าย<div class="text-[10px] font-normal text-slate-400">13.00–16.00</div></th><th>เย็น<div class="text-[10px] font-normal text-slate-400">17.00–20.00</div></th></tr></thead><tbody id="schedule-grid"></tbody></table></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4 border-t border-slate-100">
+            <div><div class="flex justify-between text-sm mb-2"><label for="input-sleep" class="text-slate-600">เวลานอนเฉลี่ย</label><span id="label-sleep" class="font-bold text-slate-900">7 ชม./คืน</span></div><input id="input-sleep" type="range" min="4" max="9" step="0.5" value="7" oninput="updateStateFromInputs()" class="w-full cursor-pointer"/></div>
+            <div><div class="text-sm text-slate-600 mb-2">สถานการณ์การเรียนปัจจุบัน</div><div class="grid grid-cols-3 gap-2"><button onclick="setAcademicPhase('normal')" id="phase-normal" class="min-h-[42px] rounded-xl text-sm font-medium border">ปกติ</button><button onclick="setAcademicPhase('project')" id="phase-project" class="min-h-[42px] rounded-xl text-sm font-medium border">งานเยอะ</button><button onclick="setAcademicPhase('exam')" id="phase-exam" class="min-h-[42px] rounded-xl text-sm font-medium border">ใกล้สอบ</button></div></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
+            <div class="rounded-2xl bg-slate-50 p-3 text-center"><div class="text-xs text-slate-500">เวลาเรียน/สัปดาห์</div><div id="stat-study-hours" class="text-lg sm:text-xl font-bold mt-1">21 ชม.</div></div>
+            <div class="rounded-2xl bg-emerald-50 p-3 text-center"><div class="text-xs text-emerald-700">ทำงานปลอดภัย</div><div id="stat-free-hours" class="text-lg sm:text-xl font-bold text-emerald-700 mt-1">≤ 8 ชม.</div></div>
+            <div class="rounded-2xl bg-sky-50 p-3 text-center"><div class="text-xs text-sky-700">ระดับที่แนะนำ</div><div id="stat-recommended-load" class="text-sm sm:text-base font-bold text-sky-700 mt-1">งานเบา-กลาง</div></div>
+          </div>
+        </div>
+
+        <div class="ai-recommendation-section py-5 sm:py-6 border-t border-slate-200 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="flex items-center gap-2"><h3 class="font-bold text-lg">คำแนะนำจาก TrueShift AI</h3></div></div><button onclick="runAIProfileAnalysis()" id="btn-ai-analyze" class="btn-primary !min-h-[42px]">วิเคราะห์ใหม่</button></div>
+          <div id="ai-profile-summary" class="ai-recommendation-copy text-sm leading-relaxed text-slate-700 pl-4 border-l-2 border-slate-200">กำลังประเมินตารางชีวิตของคุณ...</div>
+          <div class="flex justify-end"><button onclick="switchTab('jobs')" class="text-sm font-semibold text-sky-700 hover:underline">ค้นหางานที่เหมาะกับคุณ</button></div>
+        </div>
+      </div>
+
+      <!-- Semester simulation nested under Life Planner -->
+      <div id="life-subpage-simulation" class="life-subpage hidden fade-in space-y-5">
+        <div><h3 class="text-lg font-bold">จำลองผลลัพธ์เมื่อจบ 1 เทอม</h3></div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div class="metric-card"><div class="text-xs text-slate-500">GPA คาดการณ์จบเทอม</div><div class="flex items-baseline gap-2 mt-1"><span id="sim-gpa-after" class="text-2xl sm:text-3xl font-bold">3.45</span><span id="sim-gpa-diff" class="text-xs font-bold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700">+0.00</span></div><div id="sim-gpa-vs-target" class="text-xs text-slate-500 mt-2">เป้าหมาย 3.50</div></div>
+          <div class="metric-card"><div class="text-xs text-slate-500">รายได้ต่อเดือน</div><div id="sim-monthly-income" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">฿0</div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3"><div id="sim-income-bar" class="h-full bg-sky-500 rounded-full" style="width:0%"></div></div><div id="sim-term-income-label" class="text-xs text-slate-500 mt-2">ครบเทอม 16 สัปดาห์: ฿0</div></div>
+          <div class="metric-card"><div class="text-xs text-slate-500">ชั่วโมงงาน / สัปดาห์</div><div id="sim-total-hours" class="text-2xl sm:text-3xl font-bold mt-1">0 ชม.</div><div id="sim-workload-status" class="text-xs text-slate-500 mt-2">ยังไม่ได้รับงาน</div></div>
+          <div class="metric-card"><div class="text-xs text-slate-500">ความเหนื่อยล้า (Burnout)</div><div id="sim-burnout-score" class="text-2xl sm:text-3xl font-bold mt-1">22%</div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3"><div id="sim-burnout-bar" class="h-full bg-sky-500 rounded-full" style="width:22%"></div></div><div class="text-xs text-slate-400 mt-2">ต่ำกว่า 45% คือสมดุลดี</div></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 surface-card p-5 sm:p-6 space-y-5"><div class="flex flex-wrap items-center justify-between gap-2"><div><h4 class="font-bold text-lg">ผลกระทบต่อเกรดรายวิชา</h4></div><span id="sim-verdict-badge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700">เกรดปลอดภัย</span></div><div id="subject-impact-list" class="space-y-4"></div><div class="border-t border-slate-100 pt-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold">ทางเลือกงานที่เบากว่า</h4></div><div id="lighter-jobs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div></div></div>
+          <div class="lg:col-span-5 surface-card p-5 sm:p-6 space-y-4"><div><h4 class="font-bold text-lg mt-1">อาชีพในอนาคตที่เหมาะกับสายคุณ</h4></div><div id="future-jobs-container" class="space-y-3"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-slate-200 mt-9 py-5 text-center sm:text-left text-xs text-slate-400"><strong class="text-slate-600">TrueShift</strong> · Responsible AI: ระบบช่วยวิเคราะห์และแจ้งเตือน ผู้ใช้เป็นผู้ตัดสินใจเองเสมอ</footer>
+  </main>
+
+
+  <!-- Mobile bottom navigation -->
+  <nav class="mobile-bottom-nav" aria-label="เมนูหลัก"><button id="nav-btn-jobs-mobile" class="app-nav-button" onclick="switchTab('jobs')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path stroke-linejoin="round" d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>หางาน</span></button><button id="nav-btn-my-jobs-mobile" class="app-nav-button" onclick="switchTab('my-jobs')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></svg><span>งานของฉัน</span></button><button id="nav-btn-life-mobile" class="app-nav-button" onclick="switchTab('life')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="15" height="15" rx="2"/><path d="M3 8h15M3 13h15M8 3v15M13 3v15"/><circle cx="18" cy="18" r="4" fill="#F2F2F7"/><path stroke-linecap="round" d="M18 16.5V18l1 1"/></svg><span>ตารางชีวิต</span></button><button id="nav-btn-profile-mobile" class="app-nav-button" onclick="switchTab('profile')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path stroke-linecap="round" d="M6.5 18.5c1.2-2.4 3-3.5 5.5-3.5s4.3 1.1 5.5 3.5"/></svg><span>โปรไฟล์</span></button></nav>
+
+  <!-- Profile edit modal -->
+  <div id="modal-profile-edit" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-5">
+    <div class="modal-panel p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between"><div><h3 class="text-lg font-bold">แก้ไขโปรไฟล์</h3><p class="text-sm text-slate-500 mt-1">จัดการข้อมูลที่แสดงบนหน้าโปรไฟล์ของคุณ</p></div><button onclick="closeModal('modal-profile-edit')" aria-label="ปิด" class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 text-2xl">×</button></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-600 mb-1.5">ชื่อที่แสดง</label><input id="input-name" type="text" value="น้องนนท์" class="field-control"/></div>
+        <div><label class="block text-sm font-medium text-slate-600 mb-1.5">User ID</label><input id="input-userid" type="text" value="@trueshift_user" class="field-control"/></div>
+        <div><label class="block text-sm font-medium text-slate-600 mb-1.5">งานหลัก</label><input id="input-main-job" type="text" value="นักศึกษา · Freelance" class="field-control"/></div>
+        <div class="sm:col-span-2"><label class="block text-sm font-medium text-slate-600 mb-1.5">มหาวิทยาลัย</label><input id="input-university" type="text" value="มหาวิทยาลัยของคุณ" class="field-control"/></div>
+        <div><label class="block text-sm font-medium text-slate-600 mb-1.5">ชั้นปี</label><select id="input-year" class="field-control"><option value="1">ปี 1</option><option value="2" selected>ปี 2</option><option value="3">ปี 3</option><option value="4">ปี 4</option></select></div>
+        <div><label class="block text-sm font-medium text-slate-600 mb-1.5">สาขาที่เรียน</label><select id="input-major" onchange="onMajorChange()" class="field-control"><option value="it">วิทยาการคอมพิวเตอร์ / IT</option><option value="comm">นิเทศศาสตร์ / การตลาดดิจิทัล</option><option value="biz">บริหารธุรกิจ / การเงิน / บัญชี</option><option value="edu">ศึกษาศาสตร์ / ภาษา / มนุษยศาสตร์</option><option value="design">ศิลปกรรม / ออกแบบ / ครีเอทีฟ</option><option value="eng">วิศวกรรมศาสตร์ / วิทยาศาสตร์</option></select></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <label class="rounded-2xl border border-slate-200 p-3 cursor-pointer"><span class="block text-sm font-semibold">รูปโปรไฟล์</span><span class="block text-xs text-slate-400 mt-1">เลือกภาพจากอุปกรณ์</span><input id="profile-avatar-file" type="file" accept="image/*" onchange="handleProfileImage(event,'avatar')" class="block w-full text-xs mt-2"/></label>
+        <label class="rounded-2xl border border-slate-200 p-3 cursor-pointer"><span class="block text-sm font-semibold">ภาพพื้นหลังโปรไฟล์</span><span class="block text-xs text-slate-400 mt-1">เลือกภาพ Cover</span><input id="profile-cover-file" type="file" accept="image/*" onchange="handleProfileImage(event,'cover')" class="block w-full text-xs mt-2"/></label>
+      </div>
+      <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2"><button onclick="closeModal('modal-profile-edit')" class="btn-secondary">ยกเลิก</button><button onclick="saveProfileEdits()" class="btn-primary">บันทึกโปรไฟล์</button></div>
+    </div>
+  </div>
+
+  <!-- Add portfolio work modal -->
+  <div id="modal-add-work" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-5">
+    <div class="modal-panel p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+      <div class="space-y-4">
+            <div class="flex items-center justify-between"><h3 class="text-lg font-bold">เพิ่มผลงาน</h3><button onclick="closeModal('modal-add-work')" aria-label="ปิด" class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 text-2xl">×</button></div>
+            <div class="space-y-3">
+              <div><label class="block text-sm font-medium text-slate-600 mb-1.5">ชื่อผลงาน / โปรเจกต์</label><input id="input-work-title" type="text" placeholder="เช่น เว็บไซต์ขายสินค้า..." class="field-control" /></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-sm font-medium text-slate-600 mb-1.5">หมวดหมู่</label><select id="input-work-category" class="field-control"><option value="Design & Media">ออกแบบ / สื่อ</option><option value="Tech & Coding">เขียนโค้ด / IT</option><option value="Content & Marketing">คอนเทนต์ / การตลาด</option><option value="Business & Data">ธุรกิจ / ข้อมูล</option><option value="Teaching & Language">สอนพิเศษ / ภาษา</option><option value="Other">ผลงานอื่นๆ</option></select></div>
+                <div><label class="block text-sm font-medium text-slate-600 mb-1.5">ลิงก์ผลงาน</label><input id="input-work-link" type="url" placeholder="https://..." class="field-control" /></div>
+              </div>
+              <div><label class="block text-sm font-medium text-slate-600 mb-1.5">คำอธิบาย</label><textarea id="input-work-desc" rows="3" placeholder="อธิบายบทบาทและสิ่งที่ทำ..." class="field-control"></textarea></div>
+              <label for="input-work-file" class="block rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-5 text-center cursor-pointer hover:border-sky-400 transition-colors">
+                <input id="input-work-file" type="file" onchange="handleFilePreview(event)" class="hidden" />
+                <div id="upload-placeholder"><div class="text-2xl mb-1"></div><div class="font-semibold text-sm">เลือกไฟล์ผลงาน</div><div class="text-xs text-slate-400 mt-1">JPG, PNG, PDF, DOCX, PPTX, ZIP ฯลฯ</div></div>
+                <div id="upload-preview-box" class="hidden space-y-2"><img id="upload-preview-img" src="" alt="ตัวอย่างไฟล์" class="hidden max-h-32 mx-auto rounded-xl object-cover"/><div id="upload-file-name" class="text-sm font-semibold text-sky-700 truncate"></div></div>
+              </label>
+              <button onclick="addUploadedWork()" class="btn-primary w-full">เพิ่มผลงานลง Portfolio</button>
+            </div>
+          </div>
+          
+    </div>
+  </div>
+
+  <!-- Skills edit modal -->
+  <div id="modal-skills" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-5">
+    <div class="modal-panel p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between"><h3 class="text-lg font-bold">แก้ไขทักษะ</h3><button onclick="closeModal('modal-skills')" aria-label="ปิด" class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 text-2xl">×</button></div>
+      <div class="flex gap-2"><input id="input-custom-skill-modal" type="text" placeholder="เพิ่มทักษะ เช่น ถ่ายภาพ, ตัดต่อเสียง" onkeydown="if(event.key==='Enter') addCustomSkill('input-custom-skill-modal')" class="field-control flex-1"/><button onclick="addCustomSkill('input-custom-skill-modal')" class="btn-secondary !min-h-[42px]">เพิ่ม</button></div>
+      <div id="skills-modal-container" class="flex flex-wrap gap-2"></div>
+      <div class="flex justify-end"><button onclick="closeModal('modal-skills')" class="btn-primary">เสร็จสิ้น</button></div>
+    </div>
+  </div>
+
+  <!-- Job risk / apply confirmation modal -->
+  <div id="modal-risk" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-5">
+    <div class="modal-panel max-w-lg p-5 sm:p-6 space-y-4">
+      <div id="modal-risk-header" class="flex items-start justify-between gap-4">
+        <div class="min-w-0"><h3 id="modal-risk-title" class="text-lg sm:text-xl font-bold text-slate-900">ปลอดภัย เหมาะกับตารางของคุณ</h3><div class="flex flex-wrap gap-2 mt-3"><span id="modal-risk-match" class="inline-flex rounded-full bg-sky-100 text-sky-700 px-3 py-1 text-xs font-bold">Match 80%</span><span id="modal-risk-intensity" class="inline-flex rounded-full bg-slate-100 text-slate-600 px-3 py-1 text-xs font-semibold">งานระดับกลาง</span></div></div>
+        <button onclick="closeModal('modal-risk')" aria-label="ปิด" class="w-10 h-10 flex-shrink-0 rounded-full bg-slate-100 text-slate-500 text-2xl leading-none">×</button>
+      </div>
+      <div id="modal-risk-job-info" class="bg-[#F0F1F3] rounded-2xl p-4 sm:p-5"></div>
+      <div id="modal-risk-analysis" class="text-sm leading-relaxed space-y-2"></div>
+      <div class="grid grid-cols-[minmax(92px, .65fr)_1.7fr] gap-2 pt-1"><button onclick="closeModal('modal-risk')" class="btn-secondary">ยกเลิก</button><button id="modal-risk-confirm-btn" onclick="confirmApplyJob()" class="btn-primary">รับงานนี้</button></div>
+    </div>
+  </div>
+
+  <!-- Wage negotiation modal -->
+  <div id="modal-negotiate" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-5">
+    <div class="modal-panel p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between"><div><h3 class="text-lg font-bold">AI ช่วยต่อรองค่าจ้าง</h3><p class="text-sm text-slate-500 mt-1">เปรียบเทียบเรตและร่างข้อความสุภาพ</p></div><button onclick="closeModal('modal-negotiate')" class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 text-2xl">×</button></div>
+      <div id="neg-wage-comparison" class="grid grid-cols-2 gap-3"></div>
+      <div class="space-y-2"><div class="flex items-center justify-between gap-2"><label class="text-sm font-semibold">ข้อความสำหรับส่งผู้ว่าจ้าง</label><button onclick="generateAINegotiationScript()" id="btn-regen-script" class="text-sm font-semibold text-sky-600">ร่างใหม่</button></div><textarea id="neg-script-box" rows="6" class="field-control leading-relaxed"></textarea></div>
+      <div class="flex flex-col-reverse sm:flex-row justify-end gap-2"><button onclick="closeModal('modal-negotiate')" class="btn-secondary">ปิด</button><button onclick="copyNegotiationScript()" class="btn-primary">คัดลอกข้อความ</button></div>
+    </div>
+  </div>
+
+  <!-- Service contact information modal -->
+  <div id="modal-service-contact" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-5">
+    <div class="modal-panel p-5 sm:p-6 space-y-4"><div class="flex items-center justify-between"><h3 class="text-lg font-bold">สนใจใช้บริการนี้</h3><button onclick="closeModal('modal-service-contact')" class="w-10 h-10 rounded-full bg-slate-100 text-slate-500 text-2xl">×</button></div><div id="service-contact-info" class="rounded-2xl bg-slate-50 p-4"></div><textarea id="service-contact-message" rows="4" class="field-control" placeholder="เขียนข้อความสอบถามรายละเอียดบริการ..."></textarea><div class="flex justify-end"><button onclick="copyServiceInquiry()" class="btn-primary">คัดลอกข้อความติดต่อ</button></div><p class="text-xs text-slate-400">เวอร์ชันตัวอย่างนี้ยังไม่มีระบบส่งข้อความหรือชำระเงินจริง</p></div>
+  </div>
+
+  <!-- File preview modal -->
+  <div id="modal-file-viewer" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-5">
+    <div class="modal-panel max-w-3xl overflow-hidden"><div class="p-4 sm:p-5 bg-slate-900 text-white flex items-center justify-between gap-3"><div class="min-w-0"><h3 id="viewer-title" class="font-bold text-base truncate">ตัวอย่างผลงาน</h3><p id="viewer-subtitle" class="text-xs text-slate-300 truncate">ไฟล์ที่อัปโหลด</p></div><div class="flex items-center gap-2"><a id="viewer-download-btn" href="#" download class="btn-primary !min-h-[38px] !px-3 !text-xs">ดาวน์โหลด</a><button onclick="closeModal('modal-file-viewer')" class="text-white text-2xl px-2">×</button></div></div><div id="viewer-body" class="p-4 bg-slate-50 flex items-center justify-center min-h-[260px] max-h-[75vh] overflow-auto"></div></div>
+  </div>
+
+  <div id="toast" class="fixed bottom-24 lg:bottom-6 right-4 lg:right-28 z-[70] hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-sky-400"></span><span id="toast-msg">ดำเนินการเรียบร้อย</span></div>
+
+
+  <!-- JavaScript: plain scripts that share one global scope, so the order below matters. main.js must be last. -->
+  <!-- Config and data -->
+  <script src="js/config.js"></script>
+  <script src="js/data/majors.js"></script>
+  <script src="js/data/skills.js"></script>
+  <script src="js/data/jobs.js"></script>
+  <script src="js/data/schedule.js"></script>
+
+  <!-- State and core logic -->
+  <script src="js/state.js"></script>
+  <script src="js/calc.js"></script>
+
+  <!-- Rendering -->
+  <script src="js/render/core.js"></script>
+  <script src="js/render/profile.js"></script>
+  <script src="js/render/life-planner.js"></script>
+  <script src="js/render/jobs.js"></script>
+  <script src="js/render/simulation.js"></script>
+  <script src="js/render/portfolio.js"></script>
+
+  <!-- Features and actions -->
+  <script src="js/profile-edit.js"></script>
+  <script src="js/services.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/life-planner-actions.js"></script>
+  <script src="js/skills.js"></script>
+  <script src="js/portfolio-upload.js"></script>
+  <script src="js/modal-risk.js"></script>
+  <script src="js/modal-negotiate.js"></script>
+  <script src="js/ai-and-export.js"></script>
+
+  <!-- Utilities and entry point -->
+  <script src="js/utils.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
