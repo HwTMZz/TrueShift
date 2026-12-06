@@ -1,0 +1,61 @@
+/* Theme v3: palette #0088FF / #4E5053 / #CCCCCC / #F2F2F7. Loaded last, so it overrides the earlier CSS files. */
+
+/* Palette, buttons, navigation colors */
+body{background:#F2F2F7;color:#1C1C1E}
+.app-header{background:rgba(242,242,247,.92);border-bottom:0}
+.field-control::placeholder{color:#CCCCCC}
+.btn-primary{background:#0088FF;border-radius:16px}.btn-primary:hover{background:#0070D6}
+.btn-secondary{background:#E4E4E8;color:#4E5053;border-radius:16px}.btn-secondary:hover{background:#D9D9DE}
+.app-nav-button{color:#4E5053;font-weight:600;transition:background-color .15s,color .15s}
+.app-nav-button .nav-icon{color:#0088FF}
+.app-nav-button.active{color:#4E5053;background:rgba(209,209,214,.45)}
+.app-nav-button:hover{color:#4E5053;background:#D1D1D6}
+
+/* Header metrics (compact on mobile, full on >=640px) */
+.metrics-compact{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:8px 0;width:100%;color:#4E5053;font-weight:600;font-size:14px}
+.metrics-compact-values{display:inline-flex;align-items:center;gap:24px}
+.metrics-compact-values>span{display:inline-flex;align-items:center;gap:4px}
+.metrics-toggle-indicator{display:inline-flex;flex:0 0 18px;width:18px;height:18px;align-items:center;justify-content:center;color:#4E5053;line-height:0;transform-origin:center;transition:transform .15s}
+.metrics-toggle-indicator svg{width:18px;height:18px;color:inherit}
+#global-metrics.open .metrics-toggle-indicator{transform:rotate(180deg)}
+.metrics-compact svg{width:16px;height:16px;color:#0088FF}
+#metrics-full{display:none;margin-top:8px}
+#global-metrics.open #metrics-full{display:grid}
+@media(min-width:640px){#metrics-full{display:grid}#metrics-compact{display:none}}
+.metric-card{border:1px solid #D9D9DE;background:#fff}
+
+/* Job cards, chips, search, modal */
+.job-card{border-radius:24px;border:1px solid #E4E4E8;box-shadow:0 4px 12px rgba(0,0,0,.05)}
+.job-pay-panel,#modal-risk-job-info{background:#DEDEE2;border-radius:16px}
+.chip-grey{display:inline-flex;border-radius:999px;background:#E4E4E8;color:#6B6E73;padding:4px 8px;font-size:11px;font-weight:600}
+.contact-pill{flex:0 0 auto;border-radius:999px;background:#E0E0E3;color:#6B6E73;padding:8px 20px;font-size:14px;font-weight:500}
+.skills-edit-button{color:#4E5053;margin-top:-4px}
+.skill-chip-toggle{background:#CCE7FF;color:#0088FF;cursor:pointer}.skill-chip-toggle:hover{background:#B3DBFF}
+.skill-chip{border-radius:999px;background:#D9D9DE;color:#6B6E73;padding:4px 12px;font-size:13px;font-weight:600}
+#search-job{border-radius:999px;border:2px solid #CCCCCC;background:transparent;height:48px}
+#jobs-page-subtitle{display:none}
+#modal-risk button[aria-label="ปิด"]{background:#D9D9DE;color:#0088FF}
+.modal-panel{border-radius:28px}
+.profile-cover{background:#D6D8DE}
+.profile-cover::after{inset:40% 0 0}
+#tab-profile>.surface-card:first-child{position:relative;isolation:isolate}
+
+/* Profile page (cover behind content, edit buttons, skills) */
+.profile-cover{position:relative;z-index:-1}
+.profile-cover+div{position:relative;z-index:1}
+.profile-avatar{width:112px;height:112px;border:0}
+#profile-display-name{color:#4E5053;font-weight:700}
+.profile-subtab{font-size:16px;color:#A0A0A5}.profile-subtab.active{font-size:20px;color:#000;border-color:#000}
+#profile-edit-fab,.skills-edit-button{color:#9CA3AF;background:transparent;box-shadow:none}
+#profile-edit-fab:hover,.skills-edit-button:hover{color:#4B5563;background:transparent}
+@media(max-width:639px){
+
+/* Desktop sidebar on the left (>=1024px) */
+ #tab-profile>.surface-card:first-child{margin:-20px -16px 0}
+}
+@media(min-width:1024px){
+ .desktop-side-nav{top:0;bottom:0;left:0;right:auto;transform:none;width:100px;justify-content:center;gap:16px;border:0;border-right:1px solid #CCCCCC;border-radius:0;background:#F2F2F7;box-shadow:none}
+ .nav-collapsed .desktop-side-nav{transform:translateX(-100%)}
+ #app-main,.app-header-inner{margin:0 0 0 100px;max-width:1100px}
+ .nav-collapsed #app-main,.nav-collapsed .app-header-inner{margin-left:auto;margin-right:auto}
+}

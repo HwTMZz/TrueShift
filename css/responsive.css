@@ -1,0 +1,25 @@
+/* Responsive rules (mobile <=1023px, desktop >=1024px, small phones) */
+@media (max-width: 639px) {
+  #tab-profile .profile-avatar { width:96px; height:96px; }
+  #tab-profile .profile-subtab, #tab-life .life-subtab { font-size:13px; }
+  .service-item-card { padding:15px; }
+}
+
+@media (max-width: 1023px) {
+  body { padding-bottom:calc(78px + env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav { position:fixed; z-index:45; left:50%; width:calc(100% - 24px); max-width:360px; right:auto; bottom:calc(10px + env(safe-area-inset-bottom)); transform:translateX(-50%); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:7px; background:rgba(255,255,255,.5); border:1px solid rgba(226,232,240,.9); box-shadow:0 8px 28px rgba(15,23,42,.12); border-radius:50px; backdrop-filter:blur(18px); }
+  .desktop-side-nav { display:none !important; }
+  #app-main { padding-bottom:28px; }
+}
+@media (min-width: 1024px) {
+  .mobile-bottom-nav { display:none !important; }
+  .desktop-side-nav { position:fixed; z-index:45; top:50%; right:16px; transform:translateY(-50%); width:76px; display:flex; flex-direction:column; gap:7px; padding:9px; background:rgba(255,255,255,.94); border:1px solid #E6EAF0; border-radius:22px; box-shadow:0 10px 32px rgba(15,23,42,.09); backdrop-filter:blur(16px); }
+  .desktop-side-nav .app-nav-button { min-height:68px; }
+  #app-main { margin-right:96px; }
+  .app-header-inner { margin-right:96px; }
+}
+@media (max-width: 420px) {
+  .profile-avatar { width:96px; height:96px; }
+  .job-card { padding:12px; }
+  .job-action-button { padding-left:8px !important; padding-right:8px !important; font-size:12px !important; }
+}

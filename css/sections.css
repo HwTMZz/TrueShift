@@ -1,0 +1,17 @@
+/* Per-page sections: goals, AI box, services, history, page spacing */
+.goal-field { min-width:0; padding:0; background:transparent; }
+.ai-recommendation-section { background:transparent; border-radius:0; }
+.ai-recommendation-copy { background:transparent; }
+.service-item-card { background:#fff; border:1px solid #E6E7EC; border-radius:20px; padding:18px; box-shadow:0 3px 12px rgba(30,41,59,.035); }
+.history-item-row { border-bottom:1px solid #E0E2E8; }
+.history-item-row:last-child { border-bottom:0; }
+#tab-profile .profile-subpage, #tab-life .life-subpage { scroll-margin-top:90px; }
+#tab-profile .profile-subpage > .surface-card,
+#tab-life .life-subpage > .surface-card { border-top:1px solid #E0E2E8; padding-top:20px; }
+#tab-profile .profile-subpage > .surface-card:first-child,
+#tab-life .life-subpage > .surface-card:first-child { border-top:0; padding-top:0; }
+#tab-jobs > .surface-card { padding-top:0; padding-bottom:0; }
+#tab-profile > .surface-card:first-child { border:0; }
+#tab-profile > .surface-card:nth-of-type(2),
+#tab-life > .surface-card { padding-top:0; padding-bottom:0; }
+#tab-profile .profile-subtab, #tab-life .life-subtab { padding-top:12px; padding-bottom:12px; }

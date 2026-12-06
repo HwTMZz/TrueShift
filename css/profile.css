@@ -1,0 +1,8 @@
+/* Profile header: cover, avatar, edit button */
+ .profile-cover { position:relative; isolation:isolate; background:linear-gradient(120deg,#CBE7F5 0%,#D5E4D4 48%,#EADCCB 100%); background-size:cover; background-position:center; }
+.profile-cover::after { content:""; position:absolute; inset:35% 0 0; z-index:0; pointer-events:none; background:linear-gradient(to bottom,rgba(241,241,246,0),#F1F1F6 100%); }
+.profile-cover > * { position:relative; z-index:1; }
+.profile-avatar { width:112px; height:112px; border:5px solid #fff; border-radius:999px; background:#DCE8EF; object-fit:cover; box-shadow:0 4px 16px rgba(15,23,42,.12); }
+.profile-edit-button { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; flex:0 0 auto; padding:0; border:0; border-radius:999px; background:transparent; color:#9CA3AF; transition:color .18s ease; }
+.profile-edit-button:hover { color:#4B5563; background:transparent; }
+.profile-edit-button:focus-visible { outline:2px solid #9CA3AF; outline-offset:2px; }

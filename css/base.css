@@ -1,0 +1,20 @@
+/* Base: body, scrollbar, animation, range input */
+html { overflow-y:scroll; }
+body {
+  font-family: 'Prompt', 'Inter', sans-serif;
+  background-color: #F1F1F6;
+  color: #0F172A;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.fade-in { animation: fadeIn 0.15s ease-out; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+input[type="range"] {
+  accent-color: #0891B2;
+}
